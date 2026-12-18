@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07010f" />
+  <meta name="description" content="Neon Breach: an on-rails arcade shooter. Your phone is the gun." />
+  <title>NEON BREACH</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307010f'/%3E%3Cpath d='M12 52 L32 10 L52 52 Z' fill='none' stroke='%23ff2e88' stroke-width='6'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%2359f3ff'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- in-game HUD -->
+  <div id="hud">
+    <div id="hurt"></div>
+    <div id="pops"></div>
+    <div id="tl">
+      <div id="scoreWrap"><small>SCORE</small><div id="score">0</div></div>
+      <div id="combo"><div id="comboN">0</div><div><div id="comboLabel"></div><div id="comboTrack"><i id="comboBar"></i></div></div></div>
+    </div>
+    <div id="bossbar"><b></b><div><i></i></div></div>
+    <div id="bl"><small>INTEGRITY</small><div id="hp"></div></div>
+    <div id="br">
+      <div id="weapon">VOLT-9</div>
+      <div id="ammoRow"><div id="ammo"></div><div id="reserve">∞</div></div>
+      <div id="reloadHint">RELOAD!</div>
+    </div>
+    <div id="banner"></div>
+    <div id="callout"></div>
+    <div id="cross"><i></i><i></i><i></i><i></i><b></b><div id="marker"><i></i><i></i><i></i><i></i></div></div>
+    <div id="phoneLost">PHONE DISCONNECTED · reopen the controller page or use the mouse</div>
+  </div>
+
+  <!-- menus -->
+  <div id="screens">
+    <section id="title" class="screen">
+      <div class="logo" aria-label="Neon Breach"><span class="l1" data-t="NEON">NEON</span><span class="l2" data-t="BREACH">BREACH</span></div>
+      <p class="tag">YOUR PHONE IS THE GUN</p>
+      <nav class="menu">
+        <button data-go="levels" class="primary">PLAY</button>
+        <button data-go="pair">PAIR PHONE <em id="pairState">not paired</em></button>
+        <button data-go="scores">HIGH SCORES</button>
+        <button data-go="settings">SETTINGS</button>
+      </nav>
+      <p class="foot">Mouse: aim · click fire · right-click reload · A/D lean · Q swap · Esc pause</p>
+    </section>
+
+    <section id="press" class="screen">
+      <div class="logo big" aria-label="Neon Breach"><span class="l1" data-t="NEON">NEON</span><span class="l2" data-t="BREACH">BREACH</span></div>
+      <button id="pressStart" class="blink">CLICK TO START</button>
+    </section>
+
+    <section id="levels" class="screen">
+      <h2>SELECT OPERATION</h2>
+      <div id="levelCards"></div>
+      <nav class="menu row"><button data-go="title" class="back">BACK</button></nav>
+    </section>
+
+    <section id="pair" class="screen">
+      <h2>PAIR YOUR PHONE</h2>
+      <div class="pairBody">
+        <div id="qr"></div>
+        <ol>
+          <li>Scan the code with your iPhone camera and open the link in <b>Safari</b>.</li>
+          <li>Tap <b>Tap to start</b> and allow motion access.</li>
+          <li>Hold the phone sideways, buttons under your thumbs, and point it at the screen.</li>
+          <li>Press <b>RECENTER</b> on the phone while aiming at the middle of the screen.</li>
+        </ol>
+      </div>
+      <p id="pairStatus" class="status">Waiting for a phone…</p>
+      <nav class="menu row"><button data-go="title" class="back">BACK</button></nav>
+    </section>
+
+    <section id="settings" class="screen">
+      <h2>SETTINGS</h2>
+      <div class="grid">
+        <label>AIM SENSITIVITY <input type="range" id="sSens" min="0.5" max="2" step="0.05" /><output></output></label>
+        <label>AIM SMOOTHING <input type="range" id="sSmooth" min="0" max="1" step="0.05" /><output></output></label>
+        <label>MASTER VOLUME <input type="range" id="sMaster" min="0" max="1" step="0.05" /><output></output></label>
+        <label>EFFECTS VOLUME <input type="range" id="sSfx" min="0" max="1" step="0.05" /><output></output></label>
+        <label>MUSIC VOLUME <input type="range" id="sMusic" min="0" max="1" step="0.05" /><output></output></label>
+        <label>SCREEN SHAKE <input type="range" id="sShake" min="0" max="1" step="0.05" /><output></output></label>
+        <label class="toggle">AIM ASSIST (PHONE) <button id="sAssist" class="tog"></button></label>
+        <label class="toggle">TILT TO LEAN (PHONE) <button id="sTilt" class="tog"></button></label>
+        <label class="toggle">GRAPHICS <button id="sQuality" class="tog"></button></label>
+        <label class="toggle">RECENTER AIM <button id="sRecenter" class="tog">RECENTER NOW</button></label>
+      </div>
+      <nav class="menu row"><button id="settingsBack" class="back">BACK</button></nav>
+    </section>
+
+    <section id="scores" class="screen">
+      <h2>HIGH SCORES</h2>
+      <div id="scoreTables"></div>
+      <nav class="menu row"><button data-go="title" class="back">BACK</button></nav>
+    </section>
+
+    <section id="pause" class="screen dim">
+      <h2>PAUSED</h2>
+      <nav class="menu">
+        <button id="pResume" class="primary">RESUME</button>
+        <button id="pRecenter">RECENTER AIM</button>
+        <button id="pSettings">SETTINGS</button>
+        <button id="pRestart">RESTART STAGE</button>
+        <button id="pQuit" class="back">QUIT TO MENU</button>
+      </nav>
+    </section>
+
+    <section id="results" class="screen dim">
+      <h2 id="rTitle">STAGE CLEAR</h2>
+      <div class="resBody">
+        <div id="grade" data-g="S">S</div>
+        <table id="rStats"></table>
+      </div>
+      <div id="entry">
+        <p>NEW HIGH SCORE · ENTER YOUR TAG</p>
+        <div id="letters"></div>
+        <button id="eOk" class="primary">SAVE</button>
+      </div>
+      <nav class="menu row" id="rNav">
+        <button id="rNext" class="primary">NEXT STAGE</button>
+        <button id="rRetry">RETRY</button>
+        <button id="rMenu" class="back">MENU</button>
+      </nav>
+    </section>
+
+    <section id="intro" class="screen">
+      <div class="introCard"><small id="iNum">OPERATION 01</small><b id="iName"></b><span id="iTag"></span></div>
+    </section>
+  </div>
+
+  <div id="wipe"></div>
+  <div id="pointer"></div>
+  <div id="fps"></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
