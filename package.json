@@ -1,0 +1,29 @@
+{
+  "name": "neon-breach",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5180 --host",
+    "dev:controller": "vite wii-phone/packages/remote-controller --port 5174 --strictPort --host",
+    "build": "tsc -p . && vite build && npm run build:controller",
+    "build:controller": "vite build wii-phone/packages/remote-controller --base ./ --outDir ../../../dist/controller --emptyOutDir",
+    "preview": "vite preview --port 5181",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/unit/*.test.ts\"",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "postprocessing": "6.39.6",
+    "qrcode": "^1.5.4",
+    "remote-core": "file:./wii-phone/packages/remote-core",
+    "remote-three": "file:./wii-phone/packages/remote-three",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

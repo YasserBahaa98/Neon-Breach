@@ -1,0 +1,3 @@
+[submodule "wii-phone"]
+	path = wii-phone
+	url = https://github.com/YasserBahaa98/Wii-Phone.git
